@@ -16,7 +16,40 @@ animations = [{
 "texture": ExtResource("1_cijmv")
 }],
 "loop": 1,
-"name": &"default",
+"name": &"fall",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_cijmv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_cijmv")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_cijmv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_cijmv")
+}],
+"loop": 1,
+"name": &"jump",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_cijmv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_cijmv")
+}],
+"loop": 1,
+"name": &"run",
 "speed": 5.0
 }]
 
@@ -31,4 +64,4 @@ shape = SubResource("RectangleShape2D_n4wwu")
 position = Vector2(44, 33)
 scale = Vector2(0.6370156, 0.5)
 sprite_frames = SubResource("SpriteFrames_ohkjw")
-frame_progress = 0.9324152
+animation = &"fall"
