@@ -1,67 +1,21 @@
 [gd_scene format=3 uid="uid://bxfdm45fjitim"]
 
-[ext_resource type="Texture2D" uid="uid://c6xo8nxf1tdyj" path="res://icon.svg" id="1_cijmv"]
 [ext_resource type="Script" uid="uid://bk00o3fd8iccn" path="res://scripts/characters/base.gd" id="1_vio6t"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_n4wwu"]
-size = Vector2(87, 66)
+[sub_resource type="SGRectangleShape2D" id="SGRectangleShape2D_ohkjw"]
+extents_x = 816382
+extents_y = 751777
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_ohkjw"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("1_cijmv")
-}, {
-"duration": 1.0,
-"texture": ExtResource("1_cijmv")
-}],
-"loop": 1,
-"name": &"fall",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("1_cijmv")
-}, {
-"duration": 1.0,
-"texture": ExtResource("1_cijmv")
-}],
-"loop": 1,
-"name": &"idle",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("1_cijmv")
-}, {
-"duration": 1.0,
-"texture": ExtResource("1_cijmv")
-}],
-"loop": 1,
-"name": &"jump",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("1_cijmv")
-}, {
-"duration": 1.0,
-"texture": ExtResource("1_cijmv")
-}],
-"loop": 1,
-"name": &"run",
-"speed": 5.0
-}]
+[sub_resource type="SpriteFrames" id="SpriteFrames_vphat"]
 
-[node name="CharacterBody2D" type="CharacterBody2D" unique_id=336931347]
+[node name="SGCharacterBody2D" type="SGCharacterBody2D" unique_id=1758799332]
+position = Vector2(75, 79)
 script = ExtResource("1_vio6t")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1060877446]
-position = Vector2(43.5, 33)
-shape = SubResource("RectangleShape2D_n4wwu")
+[node name="SGCollisionShape2D" type="SGCollisionShape2D" parent="." unique_id=1304641363]
+shape = SubResource("SGRectangleShape2D_ohkjw")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1514850791]
-position = Vector2(44, 33)
-scale = Vector2(0.6370156, 0.5)
-sprite_frames = SubResource("SpriteFrames_ohkjw")
-animation = &"fall"
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2120137762]
+sprite_frames = SubResource("SpriteFrames_vphat")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=712479565]
