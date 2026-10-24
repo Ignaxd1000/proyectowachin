@@ -14,6 +14,13 @@ var Traction: float
 var JumpVelocity: float
 var GravityMultiplier: float
 
+var IsDashing: bool = false
+var DashDirection: Vector2
+var DashFrame: int = 0
+var DashDuration: int
+var IsDashingAir: bool
+
+
 var facing_direction: int = 1
 var crawling: bool
 var crawlingSpeedModifier: float
@@ -42,7 +49,7 @@ func capture_local_input() -> InputFrame:
 	input_frame.special_pressed = Input.is_action_just_pressed("special")
 	input_frame.grab_pressed = Input.is_action_just_pressed("grab")
 	input_frame.shield_held = Input.is_action_pressed("shield")
-
+	input_frame.dash_pressed = Input.is_action_just_pressed("dash")
 	return input_frame
 
 
@@ -52,12 +59,28 @@ func simulate_frame(input_frame: InputFrame, delta: float) -> void:
 	update_animation()
 	move_and_slide()
 
-
+		
 func handle_movement(input_frame: InputFrame, delta: float) -> void:
 	var direction: float = input_frame.move_x
 	var current_max_speed: float = MaxSpeed
 	var current_accel: float = Accel if is_on_floor() else AirAccel
 
+	if input_frame.dash_pressed and not IsDashing:
+		if not is_on_floor():
+			IsDashing = true
+			IsDashingAir = true
+			DashDirection = Input.get_vector("move_left", "move_right", "move_up","move_down")
+		else:
+			IsDashing = true
+			IsDashingAir = false
+			
+	if IsDashing:
+		if IsDashingAir:
+			velocity = DashDirection * 100
+			
+		else:
+			velocity.x
+			
 	# Agacharse: todos los personajes pueden hacerlo.
 	is_crouching = is_on_floor() and input_frame.down
 
@@ -78,7 +101,7 @@ func handle_movement(input_frame: InputFrame, delta: float) -> void:
 			current_accel * delta
 		)
 	else:
-		var friction: float = Accel if is_on_floor() else AirAccel * 0.25
+		var friction: float = Traction if is_on_floor() else AirAccel * 0.25
 		velocity.x = move_toward(
 			velocity.x,
 			0.0,
@@ -112,6 +135,9 @@ func handle_attacks(input_frame: InputFrame) -> void:
 
 	if input_frame.grab_pressed:
 		print("Agarre solicitado")
+		
+	if input_frame.shield_held:
+		print("Escudito")
 
 
 func update_animation() -> void:

@@ -9,3 +9,5 @@ var attack_pressed: bool = false
 var special_pressed: bool = false
 var grab_pressed: bool = false
 var shield_held: bool = false
+var dash_pressed: bool = false
+var dash_direction: Vector2
