@@ -9,12 +9,12 @@ var KnockBackMultiplier: float = Attribs.WEIGHT_MULTIPLIERS[Weight]
 var Accel: float
 var AirAccel: float
 var MaxSpeed: float
-var FallSpeed: float
-var FastFallSpeed: float
-var ShortHopVelocity: float
-var Traction: float
+var FallSpeed: float 
+var FastFallSpeed: float 
+var ShortHopVelocity: float 
+var Traction: float 
 var JumpVelocity: float
-var GravityMultiplier: float
+var GravityMultiplier: float 
 
 var IsDodging: bool = false
 var IsDodgingAir: bool
@@ -37,7 +37,7 @@ var Gravity: float = float(
 @onready var animation_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 
-func _network_process(input: Dictionary, delta) -> void:
+func _physics_process(delta: float) -> void:
 	var input_frame := capture_local_input()
 	simulate_frame(input_frame, delta)
 
@@ -66,8 +66,8 @@ func simulate_frame(input_frame: InputFrame, delta: float) -> void:
 
 		
 func handle_movement(input_frame: InputFrame, delta: float) -> void:
-		
 	var direction: float = input_frame.move_x
+	print(direction)
 	var current_max_speed: float = MaxSpeed
 	var current_accel: float = Accel if is_on_floor() else AirAccel
 	
@@ -125,15 +125,18 @@ func handle_movement(input_frame: InputFrame, delta: float) -> void:
 	[Attribs.StateEnum.WALKING,Attribs.StateEnum.SPOTDODGING,Attribs.StateEnum.HITSTUN,\
 	Attribs.StateEnum.BLOCKSTUN, Attribs.StateEnum.ATTACKING_GROUNDED]:
 		State = Attribs.StateEnum.IDLE
-		
+	
+
 	# Movimiento lateral normal.
 	if direction != 0.0 and State not in \
 	[Attribs.StateEnum.DODGING,Attribs.StateEnum.SPOTDODGING,Attribs.StateEnum.HITSTUN,\
 	Attribs.StateEnum.BLOCKSTUN, Attribs.StateEnum.ATTACKING_GROUNDED]:
+		
+		
 		if State == Attribs.StateEnum.CROUCHING and not crawling:
 			direction = 0
 			velocity.x = 0
-		
+	
 		if is_on_floor():
 			if State == Attribs.StateEnum.IDLE:
 				State = Attribs.StateEnum.WALKING
