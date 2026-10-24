@@ -99,8 +99,10 @@ func handle_movement(input_frame: InputFrame, delta: float) -> void:
 				DodgeFrame -= 1
 				return
 			else:
-				if is_on_floor():
+				if is_on_floor() and velocity.x == 0:
 					State = Attribs.StateEnum.IDLE
+				elif is_on_floor() and absi(velocity.x) > 0:
+					State = Attribs.StateEnum.WALKING
 				elif velocity.y >= 0:
 					State = Attribs.StateEnum.FALLING
 				elif velocity.y < 0:
@@ -129,8 +131,8 @@ func handle_movement(input_frame: InputFrame, delta: float) -> void:
 	[Attribs.StateEnum.DODGING,Attribs.StateEnum.SPOTDODGING,Attribs.StateEnum.HITSTUN,\
 	Attribs.StateEnum.BLOCKSTUN, Attribs.StateEnum.ATTACKING_GROUNDED]:
 		if State == Attribs.StateEnum.CROUCHING and not crawling:
-			direction = 0.0
-			velocity.x = 0.0
+			direction = 0
+			velocity.x = 0
 		
 		if is_on_floor():
 			if State == Attribs.StateEnum.IDLE:
@@ -152,7 +154,7 @@ func handle_movement(input_frame: InputFrame, delta: float) -> void:
 		var friction: float = Traction if is_on_floor() else AirAccel * 0.25
 		velocity.x = move_toward(
 			velocity.x,
-			0.0,
+			0,
 			friction * delta
 		)
 		
