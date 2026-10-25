@@ -1,13 +1,21 @@
 extends Control
 
+const MATCH_SCENE: PackedScene = preload("res://scenes/Match.tscn")
+
 @onready var players_grid: GridContainer = $CanvasLayer/PanelContainer/HSplitContainer/RightPanel/PlayersGrid
 @onready var start_button: Button = $CanvasLayer/PanelContainer/HSplitContainer/RightPanel/StartButton
+@onready var chat_history: TextEdit = find_child("ChatHistory", true, false) as TextEdit
+@onready var chat_input: LineEdit = find_child("ChatInput", true, false) as LineEdit
+
 
 var player_labels: Dictionary = {}
 var players: Dictionary = {}
 
 
 func _ready() -> void:
+	chat_history.editable = false
+	chat_input.text_submitted.connect(_on_chat_input_submitted)
+	
 	players_grid.columns = 1
 
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
@@ -113,4 +121,78 @@ func _on_start_pressed() -> void:
 	if players.size() < 2:
 		return
 
-	print("Iniciar partida")
+	rpc("start_match")
+	_enter_match()
+
+
+@rpc("authority", "call_remote", "reliable")
+func start_match() -> void:
+	_enter_match()
+
+
+func _enter_match() -> void:
+	var error := get_tree().change_scene_to_packed(MATCH_SCENE)
+
+	if error != OK:
+		push_error("No se pudo cargar Match.tscn. Código: %s" % error)
+
+func _on_chat_input_submitted(text: String) -> void:
+	var clean_message := text.strip_edges()
+
+	if clean_message.is_empty():
+		return
+
+	if clean_message.length() > 300:
+		show_chat_message("Sistema", "El mensaje no puede superar los 300 caracteres.")
+		return
+
+	chat_input.clear()
+
+	if multiplayer.is_server():
+		broadcast_chat_message(1, clean_message)
+	else:
+		rpc_id(1, "receive_chat_message", clean_message)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func receive_chat_message(message: String) -> void:
+	if not multiplayer.is_server():
+		return
+
+	var sender_id := multiplayer.get_remote_sender_id()
+
+	if not players.has(sender_id):
+		return
+
+	var clean_message := message.strip_edges()
+
+	if clean_message.is_empty() or clean_message.length() > 300:
+		return
+
+	broadcast_chat_message(sender_id, clean_message)
+
+
+func broadcast_chat_message(sender_id: int, message: String) -> void:
+	if not multiplayer.is_server():
+		return
+
+	if not players.has(sender_id):
+		return
+
+	var sender_nickname: String = players[sender_id]
+
+	# El host también debe ver el mensaje en su propio historial.
+	show_chat_message(sender_nickname, message)
+
+	# Los clientes reciben el mismo mensaje.
+	rpc("display_chat_message", sender_nickname, message)
+
+
+@rpc("authority", "call_remote", "reliable")
+func display_chat_message(sender_nickname: String, message: String) -> void:
+	show_chat_message(sender_nickname, message)
+
+
+func show_chat_message(sender_nickname: String, message: String) -> void:
+	chat_history.text += "[%s]: %s\n" % [sender_nickname, message]
+	chat_history.scroll_vertical = int(chat_history.get_line_count())

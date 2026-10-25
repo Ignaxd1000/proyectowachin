@@ -1,3 +1,17 @@
 [gd_scene format=3 uid="uid://cdl62ng5hoi0y"]
 
-[node name="Match" type="Node2D" unique_id=544981743]
+[node name="Control" type="Control" unique_id=1668984492]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -4.0
+offset_top = 67.0
+offset_right = 36.0
+offset_bottom = 107.0
+
+[node name="Label" type="Label" parent="." unique_id=209977265]
+layout_mode = 0
+offset_left = 67.0
+offset_top = -9.0
+offset_right = 219.0
+offset_bottom = 14.0
+text = "Que pedazo de nazi"
