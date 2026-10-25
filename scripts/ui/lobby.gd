@@ -1,0 +1,116 @@
+extends Control
+
+@onready var players_grid: GridContainer = $CanvasLayer/PanelContainer/HSplitContainer/RightPanel/PlayersGrid
+@onready var start_button: Button = $CanvasLayer/PanelContainer/HSplitContainer/RightPanel/StartButton
+
+var player_labels: Dictionary = {}
+var players: Dictionary = {}
+
+
+func _ready() -> void:
+	players_grid.columns = 1
+
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	start_button.pressed.connect(_on_start_pressed)
+
+	if multiplayer.is_server():
+		# El servidor siempre tiene el ID 1.
+		players[1] = NetworkManager.nickname
+		refresh_players()
+		update_start_button()
+	else:
+		# El cliente informa su nickname al servidor.
+		rpc_id(1, "register_player", NetworkManager.nickname)
+
+	update_start_button()
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func register_player(player_nickname: String) -> void:
+	if not multiplayer.is_server():
+		return
+
+	var peer_id := multiplayer.get_remote_sender_id()
+	var clean_nickname := player_nickname.strip_edges()
+
+	if clean_nickname.is_empty():
+		return
+
+	players[peer_id] = clean_nickname
+
+	print("Jugador registrado: ", clean_nickname, " (ID ", peer_id, ")")
+
+	refresh_players()
+	update_start_button()
+
+	# Envía la lista actualizada a todos los clientes.
+	rpc("sync_players", make_player_list())
+
+
+@rpc("authority", "call_remote", "reliable")
+func sync_players(player_list: Array) -> void:
+	apply_player_list(player_list)
+
+
+func make_player_list() -> Array:
+	var player_list: Array = []
+
+	for peer_id in players:
+		player_list.append({
+			"id": peer_id,
+			"nickname": players[peer_id]
+		})
+
+	return player_list
+
+
+func refresh_players() -> void:
+	apply_player_list(make_player_list())
+
+
+func apply_player_list(player_list: Array) -> void:
+	for child in players_grid.get_children():
+		child.queue_free()
+
+	player_labels.clear()
+
+	for player_data in player_list:
+		var peer_id: int = player_data["id"]
+		var player_nickname: String = player_data["nickname"]
+
+		var player_label := Label.new()
+		player_label.text = player_nickname
+
+		players_grid.add_child(player_label)
+		player_labels[peer_id] = player_label
+
+	update_start_button()
+
+
+func _on_peer_disconnected(peer_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+
+	if not players.has(peer_id):
+		return
+
+	print("Jugador desconectado: ", players[peer_id])
+
+	players.erase(peer_id)
+
+	refresh_players()
+	rpc("sync_players", make_player_list())
+
+
+func update_start_button() -> void:
+	start_button.disabled = not multiplayer.is_server() or players.size() < 2
+
+
+func _on_start_pressed() -> void:
+	if not multiplayer.is_server():
+		return
+
+	if players.size() < 2:
+		return
+
+	print("Iniciar partida")
