@@ -124,7 +124,9 @@ func _create_rollback_connection() -> Error:
 	print("ENet inicializado. Host: ", is_host)
 	return OK
 
-
+func _start_rollback():
+	SyncManager.start()
+	
 func _on_peer_connected(peer_id: int) -> void:
 	# Ignoramos las conexiones WebSocket del lobby.
 	if rollback_peer == null:
@@ -137,13 +139,6 @@ func _on_peer_connected(peer_id: int) -> void:
 	print("Cliente conectado por ENet: ", peer_id)
 
 	_add_rollback_peer(peer_id)
-
-	# El host inicia el rollback cuando ya tiene al cliente.
-	if not rollback_started:
-		rollback_started = true
-		await get_tree().create_timer(2.0).timeout
-		SyncManager.start()
-		rollback_connected.emit()
 
 
 func _on_rollback_connected_to_server() -> void:
@@ -161,8 +156,8 @@ func _add_rollback_peer(peer_id: int) -> void:
 
 	rollback_peers.append(peer_id)
 	SyncManager.add_peer(peer_id)
-
-	print("Peer registrado en SyncManager: ", peer_id)
+	rollback_connected.emit()
+	
 
 
 # -------------------------

@@ -31,16 +31,14 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="SGCharacterBody2D" type="SGCharacterBody2D" unique_id=1758799332]
-position = Vector2(73.00001, 55.999996)
-scale = Vector2(5.26, 5.26)
+[node name="SGCharacterBody2D" type="SGCharacterBody2D" unique_id=1758799332 groups=["network_sync"]]
 script = ExtResource("1_vio6t")
 
 [node name="SGCollisionShape2D" type="SGCollisionShape2D" parent="." unique_id=1304641363]
 shape = SubResource("SGRectangleShape2D_ohkjw")
+scale = Vector2(4.735, 4.735)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2120137762]
-scale = Vector2(0.17, 0.17)
 sprite_frames = SubResource("SpriteFrames_vphat")
 animation = &"idle"
 

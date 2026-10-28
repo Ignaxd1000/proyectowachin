@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://dh80pb5via4co"]
+
+[ext_resource type="Script" uid="uid://c7dkoe2oeisfr" path="res://scripts/characters/TestCharacter.gd" id="1_6087j"]
+[ext_resource type="Texture2D" uid="uid://c6xo8nxf1tdyj" path="res://icon.svg" id="2_e4hli"]
+
+[sub_resource type="SGRectangleShape2D" id="SGRectangleShape2D_i4onp"]
+extents_x = 816382
+extents_y = 751777
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_gcccp"]
+animations = [{
+"frames": [],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_e4hli")
+}],
+"loop": 1,
+"name": &"fall",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_e4hli")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="TestCharacter" type="Node2D" unique_id=538738588 groups=["network_sync"]]
+script = ExtResource("1_6087j")
+
+[node name="SGCollisionShape2D" type="SGCollisionShape2D" parent="." unique_id=1111479772 groups=["network_sync"]]
+shape = SubResource("SGRectangleShape2D_i4onp")
+scale = Vector2(4.735, 4.735)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=615994368 groups=["network_sync"]]
+sprite_frames = SubResource("SpriteFrames_gcccp")
+animation = &"idle"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1373103879]
