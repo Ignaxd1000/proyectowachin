@@ -121,7 +121,9 @@ func _on_start_pressed() -> void:
 	if players.size() < 2:
 		return
 
+	start_button.disabled = true
 	rpc("start_match")
+	await get_tree().create_timer(1.0).timeout # Esto es muy pero que muy estupido
 	_enter_match()
 
 

@@ -20,6 +20,7 @@ func _ready() -> void:
 	SyncManager.state_loaded.connect(self._on_SyncManager_state_loaded)
 	SyncManager.tick_finished.connect(self._on_SyncManager_tick_finished)
 
+	
 func create_debug_overlay(overlay_instance = null) -> void:
 	if _debug_overlay != null:
 		_debug_overlay.queue_free()
