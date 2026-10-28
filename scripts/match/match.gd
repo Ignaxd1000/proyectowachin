@@ -4,6 +4,9 @@ extends Node2D
 @export var client_character_scene: PackedScene = preload("res://scenes/characters/TestCharacter.tscn")
 @onready var players: Node2D = $Players 
 
+const HOST_START: Vector2i = Vector2i(400,300)
+const CLIENT_START: Vector2i = Vector2i(800, 300)
+
 
 func _ready() -> void:
 	var connection_signal := NetworkManager.rollback_connected
@@ -24,13 +27,15 @@ func _ready() -> void:
 	
 	host_char.name = "HostChar"
 	client_char.name = "ClientChar"
-
+	host_char.position = HOST_START
+	client_char.position = CLIENT_START
+	
 	host_char.set_multiplayer_authority(1)
 	
 	if multiplayer.is_server():
-		$ClientChar.set_multiplayer_authority(NetworkManager.rollback_peers[0])
+		client_char.set_multiplayer_authority(NetworkManager.rollback_peers[0])
 	else:
-		$ClientChar.set_multiplayer_authority(multiplayer.get_unique_id())
+		client_char.set_multiplayer_authority(multiplayer.get_unique_id())
 		
 	if multiplayer.is_server():	
 		await get_tree().create_timer(2).timeout

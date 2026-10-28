@@ -71,19 +71,19 @@ func _load_state(state: Dictionary) -> void:
 
 	
 func _get_local_input() -> Dictionary:
-	var input_dict := {}
+	var input := {}
 
-	input_dict["direction"] = Input.get_vector("move_left", "move_right", "move_up","move_down")
-	input_dict["down"] = Input.is_action_pressed("down")
-	input_dict["jump_pressed"] = Input.is_action_just_pressed("jump")
-	input_dict["short_hop_pressed"] = Input.is_action_just_pressed("short_hop")
-	input_dict["attack_pressed"] = Input.is_action_just_pressed("attack")
-	input_dict["special_pressed"] = Input.is_action_just_pressed("special")
-	input_dict["grab_pressed"] = Input.is_action_just_pressed("grab")
-	input_dict["shield_held"] = Input.is_action_pressed("shield")
-	input_dict["dash_pressed"] = Input.is_action_just_pressed("dash")
+	input["direction"] = Input.get_vector("move_left", "move_right", "move_up","down")
+	input["down"] = Input.is_action_pressed("down")
+	input["jump_pressed"] = Input.is_action_just_pressed("jump")
+	input["short_hop_pressed"] = Input.is_action_just_pressed("short_hop")
+	input["attack_pressed"] = Input.is_action_just_pressed("attack")
+	input["special_pressed"] = Input.is_action_just_pressed("special")
+	input["grab_pressed"] = Input.is_action_just_pressed("grab")
+	input["shield_held"] = Input.is_action_pressed("shield")
+	input["dash_pressed"] = Input.is_action_just_pressed("dash")
 
-	return input_dict
+	return input
 
 func _network_process(input: Dictionary) -> void:
 	simulate_frame(input)
@@ -91,7 +91,7 @@ func _network_process(input: Dictionary) -> void:
 
 func simulate_frame(input: Dictionary) -> void:
 	handle_movement(input)
-	handle_attacks(input)
+	#handle_attacks(input)
 	update_animation()
 	move_and_slide()
 
@@ -204,10 +204,10 @@ func handle_movement(input: Dictionary) -> void:
 			# Salto corto y salto normal.
 		if is_on_floor():
 				
-			if input.short_hop_pressed:
+			if input["short_hop_pressed"]:
 				State = Attribs.StateEnum.JUMPING
 				velocity.y = -ShortHopVelocity
-			elif input.jump_pressed:
+			elif input["jump_pressed"]:
 				State = Attribs.StateEnum.JUMPING
 				velocity.y = -JumpVelocity
 
