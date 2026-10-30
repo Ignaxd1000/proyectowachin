@@ -18,7 +18,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 SyncManager="*uid://dpiim8is0veq7"
-SyncDebugger="*uid://b5o4o7egu3y8s"
+SyncDebugger="uid://b5o4o7egu3y8s"
 NetworkManager="*uid://dw1raiq60mrmr"
 
 [display]
@@ -104,7 +104,9 @@ sync_debug={
 [physics]
 
 3d/physics_engine="Jolt Physics"
-2d/default_gravity=400.0
+3d/default_gravity_vector=Vector3(0, 0, 0)
+2d/default_gravity=0.3999999999996362
+2d/default_gravity_vector=Vector2(0, 0)
 
 [rendering]
 

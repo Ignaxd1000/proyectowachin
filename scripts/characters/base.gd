@@ -20,6 +20,8 @@ var ShortHopVelocity: int
 var Traction: int
 var JumpVelocity: int
 var GravityMultiplier: int
+var MaxAirJumps: int
+var AirJumpsLeft: int
 
 var IsDodging: bool = false
 var IsDodgingAir: bool
@@ -40,7 +42,6 @@ var Gravity: int = float(ProjectSettings.get_setting("physics/2d/default_gravity
 
 @onready var animation_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
-
 func _save_state() -> Dictionary:
 	return {
 		State = State,
@@ -57,6 +58,7 @@ func _save_state() -> Dictionary:
 	}
 	
 func _load_state(state: Dictionary) -> void:
+	print("Rollbackeadooo ", position)
 	State = state["State"]
 	position = state["position"]
 	IsDodging = state["IsDodging"]
@@ -109,11 +111,10 @@ func fixed_move_toward(
 	return current - max_delta
 		
 func handle_movement(input: Dictionary) -> void:
-	var current_max_speed: float = MaxSpeed
-	var current_accel: float = Accel if is_on_floor() else AirAccel
+	var current_max_speed: int = MaxSpeed
+	var current_accel: int = Accel if is_on_floor() else AirAccel
 	var direction: SGFixedVector2 = SGFixedVector2.new()
 	direction.from_float(input["direction"])
-	
 
 	if State not in [Attribs.StateEnum.ATTACKING_AIR, Attribs.StateEnum.BLOCKSTUN]:
 		if input["dash_pressed"] and State not in\
@@ -134,12 +135,12 @@ func handle_movement(input: Dictionary) -> void:
 				DodgeDirection.from_float(DodgeDirectionFloat)
 				
 			velocity = DodgeDirection.copy()
-			velocity.imul(250 * 65536)
+			velocity.imul(250)
 				
 		if State in [Attribs.StateEnum.DODGING, Attribs.StateEnum.SPOTDODGING]:
 			if DodgeFrame > 0:
 				velocity = DodgeDirection.copy()
-				velocity.imul(250 * 65536)
+				velocity.imul(250)
 				DodgeFrame -= 1
 				return
 			else:
@@ -180,19 +181,27 @@ func handle_movement(input: Dictionary) -> void:
 				velocity.x = 0
 		
 			if is_on_floor():
-				if State == Attribs.StateEnum.IDLE:
-					State = Attribs.StateEnum.WALKING
-					velocity.x = fixed_move_toward(
+				State = Attribs.StateEnum.WALKING
+				velocity.x = fixed_move_toward(
+					velocity.x,
+					current_max_speed * (direction.x/ESCALA),
+					Accel
+				)
+				if input["short_hop_pressed"] or input["jump_pressed"]:
+					State = Attribs.StateEnum.JUMPING
+					velocity.y = (-ShortHopVelocity if input["short_hop_pressed"] else -JumpVelocity)
+			elif not is_on_floor():
+				velocity.x = fixed_move_toward(
 						velocity.x,
-						MaxSpeed * ESCALA,
-						Accel
+						current_max_speed * (direction.x/ESCALA),
+						AirAccel
 					)
 			else:
 				velocity.x = fixed_move_toward(
-						velocity.x,
-						MaxSpeed,
-						AirAccel
-					)
+					velocity.x,
+					current_max_speed * (direction.x/ESCALA),
+					current_accel
+				)
 		else:
 			var friction: int = (Traction if is_on_floor() else AirAccel * 0.25) * ESCALA
 			velocity.x = fixed_move_toward(
@@ -201,28 +210,29 @@ func handle_movement(input: Dictionary) -> void:
 				friction
 			)
 			
-			# Salto corto y salto normal.
-		if is_on_floor():
+		if (input["short_hop_pressed"] or input["jump_pressed"]) and (is_on_floor() or AirJumpsLeft > 0):
+			if not is_on_floor():
+				AirJumpsLeft -= 1
+			velocity.y = (-ShortHopVelocity if input["short_hop_pressed"] else -JumpVelocity)
+			
 				
-			if input["short_hop_pressed"]:
-				State = Attribs.StateEnum.JUMPING
-				velocity.y = -ShortHopVelocity
-			elif input["jump_pressed"]:
-				State = Attribs.StateEnum.JUMPING
-				velocity.y = -JumpVelocity
-
 		# Fast fall.
 		if input["down"] \
 		and not is_on_floor() \
 		and State not in [Attribs.StateEnum.DODGING, Attribs.StateEnum.JUMPING]:
 			State = Attribs.StateEnum.FALLING
 			velocity.y = FastFallSpeed
-	
+		
+		if is_on_floor():
+			AirJumpsLeft = MaxAirJumps
+			
 	# Gravedad.
 	if not is_on_floor() and State not in [Attribs.StateEnum.DODGING,Attribs.StateEnum.SPOTDODGING]:
-		velocity.y += Gravity * GravityMultiplier
+		velocity.y += Gravity * GravityMultiplier 
 		if velocity.y >= 0:
 			State = Attribs.StateEnum.FALLING
+			if velocity.y > FallSpeed:
+				velocity.y = FallSpeed
 
 
 func handle_attacks(input: Dictionary) -> void:

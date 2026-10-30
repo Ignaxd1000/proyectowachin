@@ -16,8 +16,8 @@ func _ready() -> void:
 	# Estadísticas de prueba
 	# Los valores de movimiento deben revisarse junto con las
 	# unidades utilizadas por CharacterBase.
-	Accel = 1000
-	AirAccel = 500
+	Accel = 1000 * ESCALA
+	AirAccel = 500 * ESCALA
 	MaxSpeed = 5 * ESCALA
 	FallSpeed = 10 * ESCALA
 	FastFallSpeed = 15 * ESCALA
@@ -25,7 +25,8 @@ func _ready() -> void:
 	JumpVelocity = 12 * ESCALA
 	Traction = 800
 	GravityMultiplier = 1
-
+	MaxAirJumps = 1
+	AirJumpsLeft = MaxAirJumps
 	# Esquiva
 	DodgeDuration = 12
 	IsDodging = false

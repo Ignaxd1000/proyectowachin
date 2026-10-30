@@ -6,8 +6,8 @@
 [node name="Node2D" type="Node2D" unique_id=1087744684]
 script = ExtResource("1_x51o3")
 
-[node name="DebugField" parent="." unique_id=972633937 instance=ExtResource("2_1w71u")]
-position = Vector2(569, 444)
-scale = Vector2(1.44, 1)
-
 [node name="Players" type="Node2D" parent="." unique_id=293878094]
+
+[node name="SGStaticBody2D" parent="." unique_id=2141452812 instance=ExtResource("2_1w71u")]
+position = Vector2(550, 450)
+scale = Vector2(1.5, 1.5)

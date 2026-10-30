@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://c6xo8nxf1tdyj" path="res://icon.svg" id="2_e4hli"]
 
 [sub_resource type="SGRectangleShape2D" id="SGRectangleShape2D_ohkjw"]
-extents_x = 816382
+extents_x = 778818
 extents_y = 751777
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_vphat"]
@@ -36,7 +36,7 @@ script = ExtResource("1_6087j")
 
 [node name="SGCollisionShape2D" type="SGCollisionShape2D" parent="." unique_id=1304641363]
 shape = SubResource("SGRectangleShape2D_ohkjw")
-scale = Vector2(4.735, 4.735)
+scale = Vector2(5.215, 5.774999)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2120137762]
 sprite_frames = SubResource("SpriteFrames_vphat")

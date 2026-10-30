@@ -6,14 +6,12 @@
 extents_x = 17601048
 extents_y = 1598712
 
-[node name="DebugField" type="Node2D" unique_id=972633937]
+[node name="SGStaticBody2D" type="SGStaticBody2D" unique_id=2141452812]
 
-[node name="SGStaticBody2D" type="SGStaticBody2D" parent="." unique_id=2105908369]
-
-[node name="SGCollisionShape2D" type="SGCollisionShape2D" parent="SGStaticBody2D" unique_id=1606961494]
+[node name="SGCollisionShape2D" type="SGCollisionShape2D" parent="." unique_id=372931733]
 shape = SubResource("SGRectangleShape2D_lo0mf")
 
-[node name="Sprite2D" type="Sprite2D" parent="SGStaticBody2D" unique_id=987666379]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1867147493]
 position = Vector2(-1.0000153, -0.5)
 scale = Vector2(2.66, 0.25500003)
 texture = ExtResource("1_64le1")
