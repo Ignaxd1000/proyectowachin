@@ -28,7 +28,7 @@ func _ready() -> void:
 # WEBSOCKET: LOBBY
 # -------------------------
 
-func start_host(host_nickname: String, host_port: int) -> Error:
+func start_host(host_nickname: String, host_port: int) -> Error: # acá se crea el servidor WebSocket
 	websocket_peer = WebSocketMultiplayerPeer.new()
 
 	var error := websocket_peer.create_server(host_port)
@@ -36,7 +36,7 @@ func start_host(host_nickname: String, host_port: int) -> Error:
 		websocket_peer = null
 		return error
 
-	is_host = true
+	is_host = true  # esta variable esta re al pedo, pero no la quiero sacar.
 	nickname = host_nickname
 	port = host_port
 
@@ -44,10 +44,10 @@ func start_host(host_nickname: String, host_port: int) -> Error:
 	return OK
 
 
-func start_client(client_nickname: String, host_ip: String, host_port: int) -> Error:
+func start_client(client_nickname: String, host_ip: String, host_port: int) -> Error: #  lo mismo pero para el cliente
 	websocket_peer = WebSocketMultiplayerPeer.new()
 
-	var url := "ws://%s:%d" % [host_ip, host_port]
+	var url := "ws://%s:%d" % [host_ip, host_port]	
 	var error := websocket_peer.create_client(url)
 	if error != OK:
 		websocket_peer = null

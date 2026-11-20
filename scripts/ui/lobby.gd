@@ -34,7 +34,7 @@ func _ready() -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func register_player(player_nickname: String) -> void:
+func register_player(player_nickname: String) -> void:	# sirve para actualizar la lista de jugadores en el lobby y verificar su estado.
 	if not multiplayer.is_server():
 		return
 
@@ -56,14 +56,14 @@ func register_player(player_nickname: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func sync_players(player_list: Array) -> void:
+func sync_players(player_list: Array) -> void: 
 	apply_player_list(player_list)
 
 
 func make_player_list() -> Array:
 	var player_list: Array = []
 
-	for peer_id in players:
+	for peer_id in players:	# meto los jugadores en un diccionario para enviarlos a los clientes, es mas facil de leer asi 
 		player_list.append({
 			"id": peer_id,
 			"nickname": players[peer_id]
@@ -82,7 +82,7 @@ func apply_player_list(player_list: Array) -> void:
 
 	player_labels.clear()
 
-	for player_data in player_list:
+	for player_data in player_list: #  Iteramos por el diccionario de jugadores y creamos un Label para cada uno, mostrando su nickname en el lobby.
 		var peer_id: int = player_data["id"]
 		var player_nickname: String = player_data["nickname"]
 
@@ -145,7 +145,7 @@ func _on_chat_input_submitted(text: String) -> void:
 		return
 
 	if clean_message.length() > 300:
-		show_chat_message("Sistema", "El mensaje no puede superar los 300 caracteres.")
+		show_chat_message("Sistema", "El mensaje no puede superar los 300 caracteres.")  # despues de haber hecho el caso de prueba meti esto
 		return
 
 	chat_input.clear()
@@ -157,7 +157,8 @@ func _on_chat_input_submitted(text: String) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func receive_chat_message(message: String) -> void:
+func receive_chat_message(message: String) -> void:  # muchos se confunden acá, pero hay que acordarse que estas funciones las llaman 
+													 # los clientes remotamente para que se ejecuten en el servidor.
 	if not multiplayer.is_server():
 		return
 

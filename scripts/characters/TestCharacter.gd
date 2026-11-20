@@ -16,15 +16,15 @@ func _ready() -> void:
 	# Estadísticas de prueba
 	# Los valores de movimiento deben revisarse junto con las
 	# unidades utilizadas por CharacterBase.
-	Accel = 1000 * ESCALA
-	AirAccel = 500 * ESCALA
+	Accel = 120 * ESCALA
+	AirAccel = 40 * ESCALA
 	MaxSpeed = 5 * ESCALA
 	FallSpeed = 10 * ESCALA
 	FastFallSpeed = 15 * ESCALA
 	ShortHopVelocity = 8 * ESCALA
 	JumpVelocity = 12 * ESCALA
-	Traction = 800
-	GravityMultiplier = 1
+	Traction = 60
+	GravityMultiplier = 1 * ESCALA
 	MaxAirJumps = 1
 	AirJumpsLeft = MaxAirJumps
 	# Esquiva
@@ -35,7 +35,7 @@ func _ready() -> void:
 
 	# Movimiento adicional
 	crawling = true
-	crawlingSpeedModifier = 1
+	crawlingSpeedModifier = 1 * ESCALA
 	is_crouching = false
 
 	facing_direction = 1

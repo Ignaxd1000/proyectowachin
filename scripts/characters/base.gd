@@ -22,6 +22,7 @@ var JumpVelocity: int
 var GravityMultiplier: int
 var MaxAirJumps: int
 var AirJumpsLeft: int
+var IsFastFalling: bool = false
 
 var IsDodging: bool = false
 var IsDodgingAir: bool
@@ -54,7 +55,9 @@ func _save_state() -> Dictionary:
 		DodgeDirection = DodgeDirection,
 		velocity = velocity,
 		facing_direction = facing_direction,
-		is_crouching = is_crouching
+		is_crouching = is_crouching,
+		AirJumpsLeft = AirJumpsLeft,
+		IsFastFalling = IsFastFalling
 	}
 	
 func _load_state(state: Dictionary) -> void:
@@ -70,6 +73,8 @@ func _load_state(state: Dictionary) -> void:
 	velocity = state["velocity"]
 	facing_direction = state["facing_direction"]
 	is_crouching = state["is_crouching"]
+	AirJumpsLeft = state["AirJumpsLeft"]
+	IsFastFalling = state["IsFastFalling"]
 
 	
 func _get_local_input() -> Dictionary:
@@ -110,22 +115,31 @@ func fixed_move_toward(
 
 	return current - max_delta
 		
+
 func handle_movement(input: Dictionary) -> void:
 	var current_max_speed: int = MaxSpeed
 	var current_accel: int = Accel if is_on_floor() else AirAccel
+
 	var direction: SGFixedVector2 = SGFixedVector2.new()
 	direction.from_float(input["direction"])
 
+	# --------------------------------------------------
+	# DODGE
+	# --------------------------------------------------
+
 	if State not in [Attribs.StateEnum.ATTACKING_AIR, Attribs.StateEnum.BLOCKSTUN]:
-		if input["dash_pressed"] and State not in\
-		 [Attribs.StateEnum.DODGING, Attribs.StateEnum.SPOTDODGING]:
-			DodgeDirectionFloat = (input["direction"])
+		if input["dash_pressed"] and State not in [
+			Attribs.StateEnum.DODGING,
+			Attribs.StateEnum.SPOTDODGING
+		]:
+			DodgeDirectionFloat = input["direction"]
 			DodgeFrame = DodgeDuration
+
 			if DodgeDirectionFloat.x == 0.0 and is_on_floor():
 				State = Attribs.StateEnum.SPOTDODGING
 			else:
 				State = Attribs.StateEnum.DODGING
-				
+
 			if not is_on_floor():
 				DodgeDirectionFloat = DodgeDirectionFloat.normalized()
 				DodgeDirection.from_float(DodgeDirectionFloat)
@@ -133,10 +147,10 @@ func handle_movement(input: Dictionary) -> void:
 				DodgeDirectionFloat.y = 0
 				DodgeDirectionFloat = DodgeDirectionFloat.normalized()
 				DodgeDirection.from_float(DodgeDirectionFloat)
-				
+
 			velocity = DodgeDirection.copy()
 			velocity.imul(250)
-				
+
 		if State in [Attribs.StateEnum.DODGING, Attribs.StateEnum.SPOTDODGING]:
 			if DodgeFrame > 0:
 				velocity = DodgeDirection.copy()
@@ -146,91 +160,119 @@ func handle_movement(input: Dictionary) -> void:
 			else:
 				if is_on_floor() and velocity.x == 0:
 					State = Attribs.StateEnum.IDLE
-				elif is_on_floor() and absi(velocity.x) > 0:
+				elif is_on_floor():
 					State = Attribs.StateEnum.WALKING
 				elif velocity.y >= 0:
 					State = Attribs.StateEnum.FALLING
-				elif velocity.y < 0:
+				else:
 					State = Attribs.StateEnum.JUMPING
-				return # Habria que ver esto como resulta en el gameplay, 
-					   # le suma un frame al dodge donde no se puede hacer na. 
-		
-	if State not in [Attribs.StateEnum.SPOTDODGING, Attribs.StateEnum.HITSTUN, \
-	Attribs.StateEnum.BLOCKSTUN, Attribs.StateEnum.DODGING, Attribs.StateEnum.ATTACKING_AIR, Attribs.StateEnum.ATTACKING_GROUNDED]:
 
-		# Agacharse: todos los personajes pueden hacerlo.
-		if is_on_floor() and input["down"]:
-			State = Attribs.StateEnum.CROUCHING
+				return
 
-		# Movimiento lateral mientras se está agachado.
-		if State == Attribs.StateEnum.CROUCHING and crawling:
-			current_max_speed *= crawlingSpeedModifier
-			current_accel *= crawlingSpeedModifier
-					
-		if is_on_floor() and not input["down"] and State not in \
-		[Attribs.StateEnum.WALKING]:
-			State = Attribs.StateEnum.IDLE
-		
+	# --------------------------------------------------
+	# BLOQUEO DE MOVIMIENTO
+	# --------------------------------------------------
 
-		# Movimiento lateral normal.
-		if direction.x != 0:
-			
-			if State == Attribs.StateEnum.CROUCHING and not crawling:
-				direction.x = 0
-				direction.y = 0
-				velocity.x = 0
-		
-			if is_on_floor():
-				State = Attribs.StateEnum.WALKING
-				velocity.x = fixed_move_toward(
-					velocity.x,
-					current_max_speed * (direction.x/ESCALA),
-					Accel
-				)
-				if input["short_hop_pressed"] or input["jump_pressed"]:
-					State = Attribs.StateEnum.JUMPING
-					velocity.y = (-ShortHopVelocity if input["short_hop_pressed"] else -JumpVelocity)
-			elif not is_on_floor():
-				velocity.x = fixed_move_toward(
-						velocity.x,
-						current_max_speed * (direction.x/ESCALA),
-						AirAccel
-					)
-			else:
-				velocity.x = fixed_move_toward(
-					velocity.x,
-					current_max_speed * (direction.x/ESCALA),
-					current_accel
-				)
+	if State in [
+		Attribs.StateEnum.SPOTDODGING,
+		Attribs.StateEnum.HITSTUN,
+		Attribs.StateEnum.BLOCKSTUN,
+		Attribs.StateEnum.DODGING,
+		Attribs.StateEnum.ATTACKING_AIR,
+		Attribs.StateEnum.ATTACKING_GROUNDED
+	]:
+		return
+
+	# --------------------------------------------------
+	# AGACHARSE
+	# --------------------------------------------------
+
+	if is_on_floor() and input["down"]:
+		State = Attribs.StateEnum.CROUCHING
+	elif is_on_floor() and State == Attribs.StateEnum.CROUCHING:
+		State = Attribs.StateEnum.IDLE
+
+	if State == Attribs.StateEnum.CROUCHING:
+		if crawling:
+			current_max_speed = SGFixed.mul(current_max_speed, crawlingSpeedModifier * ESCALA)
+			current_accel = SGFixed.mul(current_accel, crawlingSpeedModifier * ESCALA)
 		else:
-			var friction: int = (Traction if is_on_floor() else AirAccel * 0.25) * ESCALA
-			velocity.x = fixed_move_toward(
-				velocity.x,
-				0,
-				friction
-			)
-			
-		if (input["short_hop_pressed"] or input["jump_pressed"]) and (is_on_floor() or AirJumpsLeft > 0):
+			direction.x = 0
+			velocity.x = 0
+
+	# --------------------------------------------------
+	# MOVIMIENTO HORIZONTAL
+	# --------------------------------------------------
+
+	if direction.x != 0:
+		var target_speed: int = SGFixed.mul(current_max_speed, direction.x)
+
+		velocity.x = fixed_move_toward(
+			velocity.x,
+			target_speed,
+			current_accel
+		)
+
+		if is_on_floor() and State != Attribs.StateEnum.CROUCHING:
+			State = Attribs.StateEnum.WALKING
+	else:
+		var friction: int = Traction if is_on_floor() else SGFixed.mul(AirAccel, 1024)
+
+		velocity.x = fixed_move_toward(
+			velocity.x,
+			0,
+			friction
+		)
+
+		if is_on_floor() and State == Attribs.StateEnum.WALKING:
+			State = Attribs.StateEnum.IDLE
+
+	# --------------------------------------------------
+	# SALTO Y DOBLE SALTO
+	# --------------------------------------------------
+
+	if input["short_hop_pressed"] or input["jump_pressed"]:
+		if is_on_floor() or AirJumpsLeft > 0:
+			IsFastFalling = false
 			if not is_on_floor():
 				AirJumpsLeft -= 1
-			velocity.y = (-ShortHopVelocity if input["short_hop_pressed"] else -JumpVelocity)
-			
-				
-		# Fast fall.
-		if input["down"] \
-		and not is_on_floor() \
-		and State not in [Attribs.StateEnum.DODGING, Attribs.StateEnum.JUMPING]:
-			State = Attribs.StateEnum.FALLING
-			velocity.y = FastFallSpeed
-		
-		if is_on_floor():
-			AirJumpsLeft = MaxAirJumps
-			
-	# Gravedad.
-	if not is_on_floor() and State not in [Attribs.StateEnum.DODGING,Attribs.StateEnum.SPOTDODGING]:
-		velocity.y += Gravity * GravityMultiplier 
+
+			velocity.y = (
+				-ShortHopVelocity
+				if input["short_hop_pressed"]
+				else -JumpVelocity
+			)
+
+			State = Attribs.StateEnum.JUMPING
+
+	# --------------------------------------------------
+	# FAST FALL
+	# --------------------------------------------------
+
+	if input["down"] \
+	and not is_on_floor() \
+	and State != Attribs.StateEnum.JUMPING:
+		State = Attribs.StateEnum.FALLING
+		velocity.y = FastFallSpeed
+
+	# --------------------------------------------------
+	# RECARGA DE SALTOS AÉREOS
+	# --------------------------------------------------
+
+	if is_on_floor():
+		AirJumpsLeft = MaxAirJumps
+		IsFastFalling = false
+
+	# --------------------------------------------------
+	# GRAVEDAD
+	# --------------------------------------------------
+
+	if not is_on_floor() and not IsFastFalling:
+		velocity.y += SGFixed.mul(Gravity, GravityMultiplier)
+
 		if velocity.y >= 0:
 			State = Attribs.StateEnum.FALLING
+
 			if velocity.y > FallSpeed:
 				velocity.y = FallSpeed
 
