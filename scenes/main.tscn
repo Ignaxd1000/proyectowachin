@@ -1,0 +1,94 @@
+[gd_scene format=3 uid="uid://dwqly4olg2bew"]
+
+[ext_resource type="Script" uid="uid://bo8mnl6ism37" path="res://scripts/ui/main.gd" id="1_o5qli"]
+
+[node name="Main" type="Node" unique_id=2083161012]
+
+[node name="Control" type="Control" parent="." unique_id=21678866]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_o5qli")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="Control" unique_id=1747283045]
+
+[node name="Message" type="Label" parent="Control/CanvasLayer" unique_id=2098039613]
+offset_left = 164.0
+offset_top = 352.0
+offset_right = 769.0
+offset_bottom = 403.0
+
+[node name="ConnPannel" type="PanelContainer" parent="Control/CanvasLayer" unique_id=1144758047]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -412.0
+offset_top = -83.0
+offset_right = 193.0
+offset_bottom = 82.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GridContainer" type="GridContainer" parent="Control/CanvasLayer/ConnPannel" unique_id=930800286]
+layout_mode = 2
+columns = 2
+
+[node name="HostLabel" type="Label" parent="Control/CanvasLayer/ConnPannel/GridContainer" unique_id=519468407]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Host:"
+horizontal_alignment = 1
+
+[node name="HostField" type="LineEdit" parent="Control/CanvasLayer/ConnPannel/GridContainer" unique_id=952087162]
+custom_minimum_size = Vector2(0.01, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PortLabel" type="Label" parent="Control/CanvasLayer/ConnPannel/GridContainer" unique_id=1086014074]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Puerto:"
+horizontal_alignment = 1
+
+[node name="PortField" type="LineEdit" parent="Control/CanvasLayer/ConnPannel/GridContainer" unique_id=723238607]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ClientButton" type="Button" parent="Control/CanvasLayer/ConnPannel/GridContainer" unique_id=1679590754]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cliente"
+
+[node name="ServerButton" type="Button" parent="Control/CanvasLayer/ConnPannel/GridContainer" unique_id=1376023213]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Server"
+
+[node name="OptPannel" type="PanelContainer" parent="Control/CanvasLayer" unique_id=355059563]
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -377.0
+offset_top = -83.0
+offset_right = -192.0
+offset_bottom = 83.0
+grow_horizontal = 0
+grow_vertical = 2
+size_flags_horizontal = 3
+
+[node name="GridContainer" type="GridContainer" parent="Control/CanvasLayer/OptPannel" unique_id=1086181327]
+layout_mode = 2
+columns = 2
+
+[node name="NickLabel" type="Label" parent="Control/CanvasLayer/OptPannel/GridContainer" unique_id=1386600270]
+layout_mode = 2
+text = "Nick"
+
+[node name="NickField" type="LineEdit" parent="Control/CanvasLayer/OptPannel/GridContainer" unique_id=1513960191]
+layout_mode = 2
+size_flags_horizontal = 3

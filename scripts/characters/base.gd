@@ -9,19 +9,19 @@ const ESCALA: int = 65536
 # del culo, pero sirve para demostrar eso.
  
 var State: Attribs.StateEnum = Attribs.StateEnum.IDLE
-var Weight: Attribs.WeightClass  # Definir
+var Weight: Attribs.WeightClass
 var KnockBackMultiplier: int = Attribs.WEIGHT_MULTIPLIERS[Weight]
-var Accel: int  # Definir
-var AirAccel: int  # Definir
-var MaxSpeed: int  # Definir
-var FallSpeed: int  # Definir
-var FastFallSpeed: int  # Definir
-var ShortHopVelocity: int  # Definir
-var Traction: int  # Definir
-var JumpVelocity: int  # Definir
-var GravityMultiplier: int  # Definir
-var MaxAirJumps: int  # Definir
-var AirJumpsLeft: int  
+var Accel: int
+var AirAccel: int
+var MaxSpeed: int
+var FallSpeed: int
+var FastFallSpeed: int
+var ShortHopVelocity: int
+var Traction: int
+var JumpVelocity: int
+var GravityMultiplier: int
+var MaxAirJumps: int
+var AirJumpsLeft: int
 var IsFastFalling: bool = false
 
 var IsDodging: bool = false
@@ -29,16 +29,16 @@ var IsDodgingAir: bool
 var DodgeDirectionFloat: Vector2
 var DodgeDirection: SGFixedVector2 = SGFixedVector2.new()
 var DodgeFrame: int = 0
-var DodgeDuration: int  # Definir o estandarizar qsy
+var DodgeDuration: int
 
 
 
 var facing_direction: int = 1
-var crawling: bool  # Definir
-var crawlingSpeedModifier: int  # Definir
+var crawling: bool
+var crawlingSpeedModifier: int
 var is_crouching: bool
 
-var Gravity: int = ProjectSettings.get_setting("physics/2d/default_gravity") * ESCALA
+var Gravity: int = float(ProjectSettings.get_setting("physics/2d/default_gravity")) * ESCALA
 
 
 @onready var animation_sprite: AnimatedSprite2D = $AnimatedSprite2D
