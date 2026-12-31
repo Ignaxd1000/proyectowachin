@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://b61e7hrg1vjiq"]
+
+[ext_resource type="Script" uid="uid://dl2chpm2o5ea1" path="res://scripts/ui/lobby.gd" id="1_6jt0u"]
+
+[node name="Lobby" type="Node" unique_id=300652423]
+
+[node name="Control" type="Control" parent="." unique_id=2072568845]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_6jt0u")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="Control" unique_id=137788239]
+
+[node name="PanelContainer" type="PanelContainer" parent="Control/CanvasLayer" unique_id=1300751222]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -550.0
+offset_top = -304.5
+offset_right = 550.0
+offset_bottom = 304.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HSplitContainer" type="HSplitContainer" parent="Control/CanvasLayer/PanelContainer" unique_id=1980969774]
+layout_mode = 2
+split_offsets = PackedInt32Array(-220)
+dragging_enabled = false
+split_offset = -220
+
+[node name="LeftPanel" type="VSplitContainer" parent="Control/CanvasLayer/PanelContainer/HSplitContainer" unique_id=746188824]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+split_offsets = PackedInt32Array(-31)
+dragging_enabled = false
+dragger_visibility = 2
+split_offset = -31
+
+[node name="ChatHistory" type="TextEdit" parent="Control/CanvasLayer/PanelContainer/HSplitContainer/LeftPanel" unique_id=815644677]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+editable = false
+
+[node name="ChatInput" type="LineEdit" parent="Control/CanvasLayer/PanelContainer/HSplitContainer/LeftPanel" unique_id=52459749]
+layout_mode = 2
+
+[node name="RightPanel" type="VSplitContainer" parent="Control/CanvasLayer/PanelContainer/HSplitContainer" unique_id=680520975]
+layout_mode = 2
+split_offsets = PackedInt32Array(31)
+dragging_enabled = false
+split_offset = 31
+
+[node name="StartButton" type="Button" parent="Control/CanvasLayer/PanelContainer/HSplitContainer/RightPanel" unique_id=167694542]
+layout_mode = 2
+text = "Start"
+
+[node name="PlayersGrid" type="GridContainer" parent="Control/CanvasLayer/PanelContainer/HSplitContainer/RightPanel" unique_id=1357809398]
+layout_mode = 2
