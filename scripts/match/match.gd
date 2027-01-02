@@ -7,7 +7,9 @@ extends Node2D
 const HOST_START: Vector2 = Vector2(400,300)
 const CLIENT_START: Vector2 = Vector2(800, 300)
 const SCENE_POST: Vector2 = Vector2(550,450)
-const PLAYER_SCALING: Vector2 = Vector2(0.5,0.5)
+const SCENE_X: Vector2 = Vector2(1,0)
+const SCENE_Y: Vector2 = Vector2(0,2)
+const PLAYER_SCALING: Vector2 = Vector2(0.25,0.25)
 signal remote_match_ready
 var _remote_ready := false
 
@@ -57,7 +59,11 @@ func _create_players() -> void:
 	client_char.sync_to_physics_engine()
 	
 	var scenery_fixed_position := SGFixedVector2.new()
+	var scenery_fixed_Xscale := SGFixedVector2.new()
+	var scenery_fixed_Yscale := SGFixedVector2.new()
 	scenery_fixed_position.from_float(SCENE_POST)
+	scenery_fixed_Xscale.from_float(SCENE_X) 
+	scenery_fixed_Yscale .from_float(SCENE_Y)
 	$SGStaticBody2D.set_global_fixed_position(scenery_fixed_position)
 	$SGStaticBody2D.sync_to_physics_engine()
 	

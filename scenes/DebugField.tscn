@@ -4,7 +4,7 @@
 
 [sub_resource type="SGRectangleShape2D" id="SGRectangleShape2D_lo0mf"]
 extents_x = 17601048
-extents_y = 1598712
+extents_y = 2097152
 
 [node name="SGStaticBody2D" type="SGStaticBody2D" unique_id=2141452812]
 
@@ -12,6 +12,6 @@ extents_y = 1598712
 shape = SubResource("SGRectangleShape2D_lo0mf")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1867147493]
-position = Vector2(-1.0000153, -0.5)
-scale = Vector2(2.66, 0.25500003)
+position = Vector2(-1.0000153, -0.49999952)
+scale = Vector2(2.66, 0.22500001)
 texture = ExtResource("1_64le1")

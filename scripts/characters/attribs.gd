@@ -8,24 +8,39 @@ enum WeightClass {
 }
 
 const WEIGHT_MULTIPLIERS: Dictionary = {
-	WeightClass.LIGHT: 0.8,
-	WeightClass.MEDIUM: 1.0,
-	WeightClass.HEAVY: 1.3
+	WeightClass.LIGHT: 85197,   # 1,3
+	WeightClass.MEDIUM: 65536,  # 1,0
+	WeightClass.HEAVY: 52429    # 0,8
 }
 
 enum StateEnum {
-	IDLE,
-	WALKING,
-	CROUCHING,
-	JUMPING,
-	FALLING,
-	SPOTDODGING,
-	DODGING,
+	GROUNDED,
+	AIRBORNE,
+	DODGE,
+	ATTACK,
 	SHIELDING,
 	HITSTUN,
 	BLOCKSTUN,
-	ATTACKING_GROUNDED,
-	ATTACKING_AIR,
+}
+
+enum GroundState {
+	IDLE,
+	WALKING,
+	CROUCHING,
+	DECELERATING
+}
+
+enum AirState {
+	JUMPING,
+	FALLING
+}
+
+enum DodgeState {
+	SPOTDODGING,
+	DODGING
+}
+
+enum AttackState {
 	NEUTRAL_GROUND,
 	SIDE_GROUND,
 	UP_GROUND,
@@ -36,6 +51,6 @@ enum StateEnum {
 	DAIR,
 	NEUTRAL_SPECIAL,
 	SIDE_SPECIAL,
-	DOWN_SPECIAL,
-	UP_SPECIAL
+	UP_SPECIAL,
+	DOWN_SPECIAL
 }
