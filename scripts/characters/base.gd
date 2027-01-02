@@ -221,7 +221,12 @@ func simulate_frame(input: Dictionary) -> void:
 	update_animation()
 	move_and_slide()
 
-	print(State, " floor=", is_on_floor(), " vy=", velocity.y)
+	if input["down"]:
+		print("state=", State, " floor=", is_on_floor(),
+			" vx=", velocity.x / float(ESCALA),
+			" vy=", velocity.y / float(ESCALA),
+			" y=", fixed_position.y / float(ESCALA))
+			
 # ==================================================
 # STATE MACHINE DISPATCHER
 # ==================================================
@@ -323,12 +328,12 @@ func handle_grounded(input: Dictionary) -> void:
 		if crawling:
 			current_max_speed = SGFixed.mul(
 				current_max_speed,
-				crawlingSpeedModifier * ESCALA
+				crawlingSpeedModifier 
 			)
 
 			current_accel = SGFixed.mul(
 				current_accel,
-				crawlingSpeedModifier * ESCALA
+				crawlingSpeedModifier 
 			)
 		else:
 			direction.x = 0
